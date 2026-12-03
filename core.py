@@ -239,7 +239,14 @@ def dp_select(items, capacity):
     Return (chosen_ids, total_value, total_weight). chosen_ids in the same order
     as the items list. Target: O(n * capacity) time.
     """
-    raise NotImplementedError("Part 5: dp_select")
+    n = len(items)
+
+    # table with n+1 rows and capacity+1 columns
+    best = [[0] * (capacity + 1) for _ in range(n+1)]
+
+    for i in range(1,n+1):
+        weight = items[i - 1]["weight"]
+        value = items[i - 1]["value"]
 
 
 # =====================================================================
