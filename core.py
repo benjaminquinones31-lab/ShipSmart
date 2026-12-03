@@ -205,15 +205,24 @@ def greedy_select(items, capacity):
         items,key=lambda item: -(item["value"]/ item["weight"])
     ) # highest first ratio is used by negative sign
 
-    #Return chosen_ids, total_value, total_weight
+    #return chosen_ids, total_value, total_weight
     chosen_ids = []
     total_value = 0
     total_weight = 0
 
-    # For loops checks whether each item fits
+    # the for loop checks whether each item fits
     for item in order_items:
         weight = item["weight"]
         value = item["value"]
+
+    #If item fits within capacity, take every item
+    if total_weight + weight <= capacity:
+        chosen_ids.append(item["id"])
+        total_value += value
+        total_weight += weight
+
+    return chosen_ids, total_value, total_weight
+    
 
 # =====================================================================
 # PART 5 - Dynamic programming: 0/1 knapsack                (Weeks 6-7)
