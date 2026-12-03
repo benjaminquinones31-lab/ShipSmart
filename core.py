@@ -200,8 +200,20 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    #arrange items by value to weight ratio
+    order_items = merge_sort(
+        items,key=lambda item: -(item["value"]/ item["weight"])
+    ) # highest first ratio is used by negative sign
 
+    #Return chosen_ids, total_value, total_weight
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
+
+    # For loops checks whether each item fits
+    for item in order_items:
+        weight = item["weight"]
+        value = item["value"]
 
 # =====================================================================
 # PART 5 - Dynamic programming: 0/1 knapsack                (Weeks 6-7)
