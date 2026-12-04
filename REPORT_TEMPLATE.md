@@ -26,9 +26,9 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 | 5 | dp_select | O(n × capacity) | The outer loop processes each item and the inner loop checks every possible capacity, it's calculated in constant time.|
 | 6 | bfs_reachable | O(V + E) | Visit each reachable vertex and its nearest adjacent edges, using a queue to process nodes in order. |
 | 6 | dijkstra | O((V + E) log V) | Using a priority queue implemented through a minimum binary heap to determine the next closest node. |
-| 6 | mst_kruskal | O(E log E) | First sorts all edges by their costs using merge_sort() and Sorting \(E\) edges takes \(O(E\log E)\) |
+| 6 | mst_kruskal | O(E log E) | First sorts all edges by their costs using merge_sort() and Sorting \(E\) edges takes \(O(E log E)) |
 | 7 | kmp_search | O(n + m) | We build the failure table in O(m) time and then scan the delivery note in O(n) time. |
-| 8 | tour_brute_force | | |
+| 8 | tour_brute_force | O(n! × n) | Using permutations(stops) to generate every possible ordering of the stops, There are \(n!\) possible arrangements |
 | 8 | tour_heuristic | | |
 
 ## 5. Doubling test (Speed report tab)
