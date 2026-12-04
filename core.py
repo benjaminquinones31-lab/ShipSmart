@@ -386,6 +386,7 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
+    # sort all edges using merge_sort
     edges_cost = merge_sort(edges, key=lambda edge: edge[2])
 
     # Node initialized to its own
@@ -396,9 +397,52 @@ def mst_kruskal(nodes, edges):
         parent[node] = node
         rank[node] = 0
 
-    # Find the root
+    # Find the root to see which component a node belongs to
+    def find(node):
+        if parent[node] != node:
+            parent[node] = find(parent[node])
 
+        return parent[node]
 
+    # Union; to connect two different components
+    def union(u, v):
+        root_u = find(u)
+        root_v = find(v)
+
+        # if already connected, adding this edge creates a cycle
+        if root_u == root_v:
+            return False
+
+        # Attach the smaller tree to the larger tree
+        if rank[root_u] < rank[root_v]:
+            parent[root_u] = root_v
+
+        elif rank[root_u] > rank[root_v]:
+            parent[root_v] = root_u
+
+        else:
+            parent[root_v] = root_u
+            rank[root_u] += 1
+
+        return True
+
+    tree_edges = []
+    total_cost = 0
+
+    # See edges from cheapest to most expensive
+    for u, v, cost in edges_cost:
+
+        # if it connects different component, add the edge 
+        if union(u, v):
+            tree_edges.append((u, v, cost))
+            total_cost += cost
+
+            # Stop if tree has n - 1 edges
+            if len(tree_edges) == len(nodes) - 1:
+                break
+
+    # return edges and total cost
+    return tree_edges, total_cost
 # =====================================================================
 # PART 7 - String matching                                     (Week 12)
 # =====================================================================
