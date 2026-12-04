@@ -386,7 +386,17 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    raise NotImplementedError
+    edges_cost = merge_sort(edges, key=lambda edge: edge[2])
+
+    # Node initialized to its own
+    parent = {}
+    rank = {}
+
+    for node in nodes:
+        parent[node] = node
+        rank[node] = 0
+
+    # Find the root
 
 
 # =====================================================================
