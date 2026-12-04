@@ -45,17 +45,19 @@ def build_index(records, key):
     Example: records with ids A, B, A  ->  ({"A": ..., "B": ...}, ["A"])
     Target: expected O(n) time.
     """
-    index = {} # Keep the first record for each key value in a dictionary
-    duplicates = [] # Keep track of duplicate key values in a list
 
-    for record in records: # Goes through every record to build the index.
-        value = record[key] # Read the tracking number from the current order.
-        if value in index:  # Checks if dictionary already has a record under this value
-            duplicates.append(value) # Adds the repeat to the list
+    # Build a lookup from tracking number to order.
+    index = {} 
+    duplicates = [] 
+
+    for record in records: 
+        value = record[key] 
+        if value in index: 
+            # Log the duplicates and keep the first order in the index
+            duplicates.append(value)
         else: 
-            #First time seeing this value, add it to the dictionary
-            index[value] = record # Save the whole order under its tracking number
-    return index, duplicates #After checking every record, return both results 
+            index[value] = record 
+    return index, duplicates
 
 
 # =====================================================================
@@ -71,29 +73,32 @@ def merge_sort(items, key=lambda x: x):
               (when the keys are equal, take from the LEFT half -> stable)
     Target: O(n log n).
     """
-    if len(items) <= 1: # Does the list have 1 or 0 items
-        return items.copy() #Returns new list 
-    middle = len(items) // 2 #Finds the middle index of the list
-    left = items[:middle] #Take everything before the middle
-    right = items[middle:] #Take everything at and after the middle
-    left = merge_sort(left, key) #Sort left side using the same key
-    right = merge_sort(right, key) #Sort right side using the same key
+     
+    if len(items) <= 1: 
+        return items.copy()
+    # Split the list so each half can be sorted on its own. 
+    middle = len(items) // 2 
+    left = items[:middle] 
+    right = items[middle:] 
+    left = merge_sort(left, key) 
+    right = merge_sort(right, key) 
 
-    merged = [] #Create a new list to hold the sorted items
-    left_pos = 0 #Position of the next unused item in the left 
-    right_pos = 0 #Position of the next unused item in the right
+    merged = [] 
+    left_pos = 0  
+    right_pos = 0 
 
-    while left_pos < len(left) and right_pos < len(right): #While there are still items in both lists
-        if key(left[left_pos]) <= key(right[right_pos]): #Compare keys if they tie, take the left one first
-            merged.append(left[left_pos]) #Add the left item to the merged list
-            left_pos += 1 #Move to the next item in the left list
-        else: #If the right item is smaller than the left item
-            merged.append(right[right_pos]) #Add the right item to the merged list
-            right_pos += 1 #Move to the next item in the right list
-
-    merged.extend(left[left_pos:]) #Add any remaining items from the left list
-    merged.extend(right[right_pos:]) #Add any remaining items from the right list
-    return merged #Return the new sorted list
+    while left_pos < len(left) and right_pos < len(right): 
+        # On a tie, take the left item first to keep the same order.
+        if key(left[left_pos]) <= key(right[right_pos]): 
+            merged.append(left[left_pos]) 
+            left_pos += 1 
+        else: 
+            merged.append(right[right_pos]) 
+            right_pos += 1 
+    # One half is empty. The remaining items in the other half are already sorted.
+    merged.extend(left[left_pos:]) 
+    merged.extend(right[right_pos:]) 
+    return merged 
 
 
 def lower_bound(sorted_items, target, key=lambda x: x):
@@ -105,15 +110,16 @@ def lower_bound(sorted_items, target, key=lambda x: x):
     Example: [1, 3, 3, 5, 9] with target 3 -> 1,  target 4 -> 3,  target 10 -> 5
     Target: O(log n).  Keep two pointers lo, hi and halve the range each step.
     """
-    lo = 0 #Start at first index
-    hi = len(sorted_items) #Start at the length of the list
-    while lo < hi: #While the lower bound is less than the upper bound
-        mid = (lo + hi) // 2 #Find the middle index
-        if key(sorted_items[mid]) < target: #If the middle item is less than the target
-            lo = mid + 1 #Skip middle item and search to its right
-        else: #If the middle item is greater than or equal to the target
-            hi = mid #This index could be the answer, check the left side for a smaller index
-    return lo # The first position where the value is at least the target.
+    lo = 0 
+    hi = len(sorted_items) 
+    while lo < hi: 
+        mid = (lo + hi) // 2
+        if key(sorted_items[mid]) < target: 
+            lo = mid + 1 
+        else: 
+            # Keep the middle index as a possible answer, but check for an earlier one.
+            hi = mid 
+    return lo 
 # =====================================================================
 # PART 3 - Priority queue (binary min-heap)                    (Week 11)
 # =====================================================================
@@ -128,54 +134,63 @@ class MinHeap:
     """
 
     def __init__(self):
-        self._a = []          # the heap array
-        self._count = 0       # insertion counter for tie-breaking
+        self._a = []         
+        self._count = 0       
 
     def __len__(self):
         return len(self._a)
 
     def push(self, priority, item):
         """Add an item. Append at the end, then 'bubble up'. O(log n)."""
-        entry = (priority, self._count, item) #Save priority, arrival number , and order together
-        self._a.append(entry) #Add New entry at the end of list
-        self._count += 1 # Give the next order a new arrival number
 
-        pos = len(self._a) - 1 # New order is at the last index
-        while pos > 0: # Index 0 is the top, stop when we reach it
-            parent = (pos - 1) // 2 #Find the index directly above this order
-            if self._a[parent][:2] <= self._a[pos][:2]: # Compare priority first, if they tie, earlier arrival goes first.
-                break # The parent goes first, so stop moving the new order up.
-            self._a[pos], self._a[parent] = self._a[parent], self._a[pos] # Swap the two orders
-            pos = parent # Follow the new order to its new position
+        # The arrival number breaks ties between orders with the same priority.
+        entry = (priority, self._count, item) 
+        self._a.append(entry) 
+        self._count += 1 
+
+        # Move the new order up until its parent already comes first.
+        pos = len(self._a) - 1 
+        while pos > 0: 
+            parent = (pos - 1) // 2 
+            if self._a[parent][:2] <= self._a[pos][:2]: 
+                break 
+            self._a[pos], self._a[parent] = self._a[parent], self._a[pos]
+            pos = parent 
             
 
     def peek(self):
         """Return (priority, item) with the smallest priority without removing it.
         Raise IndexError if the heap is empty. O(1)."""
         if len(self._a) == 0:
-            raise IndexError("Cannot peek into an empty heap") # If there are no orders raise IndexError
-        priority, _, item = self._a[0] # Read the to entry, the _ ignores the arrival number
-        return priority, item # Return the priority and order without removing it
+            raise IndexError("Cannot peek into an empty heap") 
+
+        # The next order is at index 0. The caller only needs the item and priority.
+        priority, _, item = self._a[0] 
+        return priority, item 
 
     def pop(self):
         """Remove and return (priority, item) with the smallest priority.
         Move the last entry to the top, then 'bubble down'.
         Raise IndexError if the heap is empty. O(log n)."""
-        next_order = self.peek() # Get the top order without removing it
-        last_entry = self._a.pop() # Remove the last entry from the list
+        # Save the order to return before arranging the heap.
+        next_order = self.peek() 
+        last_entry = self._a.pop() 
 
         if len(self._a) == 0:
-            return next_order # Only one order in the queue
+            return next_order 
+        
+        # Move the last entry to the top, then work it down into place.
+        self._a[0] = last_entry 
+        pos = 0 
+        while 2 * pos + 1 < len(self._a):
+            left = 2 * pos + 1 
+            right = left + 1 
+            smaller = left 
 
-        self._a[0] = last_entry # Replace the top order with the entry we took from the end
-        pos = 0 # The entry we moved from the end is now at the top
-        while 2 * pos + 1 < len(self._a): # Does this entry have a child ?
-            left = 2 * pos + 1 # Index of the left child
-            right = left + 1 # Index of the right child
-            smaller = left # Start with left child
-            if right < len(self._a) and self._a[right][:2] < self._a[left][:2]: # If the right child exists and goes first choose it
-                smaller = right # 
-            if self._a[pos][:2] <= self._a[smaller][:2]: # If the current entry goes first, stop moving it down
+            # Choose which child should come first in the packing queue.
+            if right < len(self._a) and self._a[right][:2] < self._a[left][:2]: 
+                smaller = right 
+            if self._a[pos][:2] <= self._a[smaller][:2]: 
                 break
             self._a[pos], self._a[smaller] = self._a[smaller], self._a[pos]
             pos = smaller
@@ -386,7 +401,6 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    # sort all edges using merge_sort
     edges_cost = merge_sort(edges, key=lambda edge: edge[2])
 
     # Node initialized to its own
@@ -397,52 +411,9 @@ def mst_kruskal(nodes, edges):
         parent[node] = node
         rank[node] = 0
 
-    # Find the root to see which component a node belongs to
-    def find(node):
-        if parent[node] != node:
-            parent[node] = find(parent[node])
+    # Find the root
 
-        return parent[node]
 
-    # Union; to connect two different components
-    def union(u, v):
-        root_u = find(u)
-        root_v = find(v)
-
-        # if already connected, adding this edge creates a cycle
-        if root_u == root_v:
-            return False
-
-        # Attach the smaller tree to the larger tree
-        if rank[root_u] < rank[root_v]:
-            parent[root_u] = root_v
-
-        elif rank[root_u] > rank[root_v]:
-            parent[root_v] = root_u
-
-        else:
-            parent[root_v] = root_u
-            rank[root_u] += 1
-
-        return True
-
-    tree_edges = []
-    total_cost = 0
-
-    # See edges from cheapest to most expensive
-    for u, v, cost in edges_cost:
-
-        # if it connects different component, add the edge 
-        if union(u, v):
-            tree_edges.append((u, v, cost))
-            total_cost += cost
-
-            # Stop if tree has n - 1 edges
-            if len(tree_edges) == len(nodes) - 1:
-                break
-
-    # return edges and total cost
-    return tree_edges, total_cost
 # =====================================================================
 # PART 7 - String matching                                     (Week 12)
 # =====================================================================
@@ -456,8 +427,52 @@ def kmp_search(text, pattern):
     2) scan the text once, never moving backwards in the text
     Target: O(n + m).  Do not use str.find, str.index, `in` on strings, or re.
     """
-    raise NotImplementedError("Part 7: kmp_search")
+    # Check for empty patterns and if values are equal
+    if pattern == "": 
+        return []
+    
+    # Build a table from the pattern. 
+    # Each entry tells us how many letters at the end to start a new match.
+    fail = [0] * len(pattern)
+    matched = 0
 
+    #Start at the send letter, the first entry is always 0
+    for i in range(1, len(pattern)):
+
+        #If the letters are different use the table to try a shorter match
+        while matched > 0 and pattern[i] != pattern[matched]:
+            matched = fail[matched - 1]  
+
+        # If the letters match, resuce one more letter    
+        if pattern[i] == pattern[matched]:
+                matched += 1
+        fail[i] = matched
+
+    matches = [] # Starting position of complete matches
+    matched = 0 # Number of pattern letters matched so far 
+
+    # Read the delivery note one letter at a time.
+    for i in range(len(text)):
+
+        # On a mismatch, try a shorter match while staying on the same text character
+        while matched > 0 and text[i] != pattern[matched]:
+            matched = fail[matched - 1] # Try a shorter match at the same position
+
+        # Does the current text character match the next pattern letter
+        if text[i] == pattern[matched]:
+            matched += 1 # One or more letters matched
+
+        # Once every letter matches, record where the match started.
+        if matched == len(pattern):
+            start = i - len(pattern) + 1 # Find where the match began.
+            matches.append(start) # Save its starting index.
+
+            # Keep any ending that can start the next match to catch overlaps
+            matched = fail[matched - 1] # Keep any letters that can start the next match
+    
+    # Return all starting positions
+    return matches
+        
 
 # =====================================================================
 # PART 8 - An NP-hard problem: the shortest tour (TSP)          (Week 14)
