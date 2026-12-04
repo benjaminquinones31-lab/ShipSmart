@@ -242,12 +242,47 @@ def dp_select(items, capacity):
     n = len(items)
 
     # table with n+1 rows and capacity+1 columns
+    # store max value for each item count and capacity
     best = [[0] * (capacity + 1) for _ in range(n+1)]
 
     for i in range(1,n+1):
         weight = items[i - 1]["weight"]
         value = items[i - 1]["value"]
 
+        # for every item, calculate 2 possible outcomes
+        for c in range(capacity + 1):
+
+            # 1: Skip the current item
+            best[i][c] = best[i - 1][c]
+
+            # 2: if it fits, take the current item
+            if weight <= c:
+                take = best[i - 1][c - weight] + value
+
+                # Keep whichever option gives the higher value
+                if take > best[i][c]:
+                    best[i][c] = take
+
+    # Reconstruct the selected items
+    chosen_ids = []
+    total_weight = 0
+    c = capacity
+
+    for i in range(n, 0, -1):
+        # If the value changed, the current item was selected
+        if best[i][c] != best[i - 1][c]:
+            item = items[i - 1]
+
+            chosen_ids.append(item["id"])
+            total_weight += item["weight"]
+            c -= item["weight"]
+
+    # Reverse the ids to the original item order
+    chosen_ids.reverse()
+
+    total_value = best[n][capacity]
+
+    return chosen_ids, total_value, total_weight
 
 # =====================================================================
 # PART 6 - Graphs                                           (Weeks 9-10)
@@ -262,7 +297,32 @@ def bfs_reachable(graph, start, blocked_edge=None):
     Return a dict  node -> number of hops from start  for every reachable node
     (start itself has 0). Use collections.deque as the queue. Target: O(V + E).
     """
-    raise NotImplementedError("Part 6: bfs_reachable")
+    # Store the number of hops from the starting node
+    distances = {start: 0}
+
+    # Create a queue and add the starting node
+    queue = deque([start])
+
+    while queue:
+        current = queue.popleft()
+
+        # Check all neighbors of the current node
+        for neighbor, weight in graph.get(current, []):
+
+            # Skip a blocked edge in either direction
+            if blocked_edge is not None:
+                u, v = blocked_edge
+
+                if (current == u and neighbor == v) or \
+                   (current == v and neighbor == u):
+                    continue
+
+            # Only visit nodes we have not visited
+            if neighbor not in distances:
+                distances[neighbor] = distances[current] + 1
+                queue.append(neighbor)
+
+    return distances
 
 
 def dijkstra(graph, start):
@@ -273,7 +333,35 @@ def dijkstra(graph, start):
       prev[node] : the node just before it on that path (prev[start] = None)
     Only reachable nodes appear in dist and prev. Target: O((V + E) log V).
     """
-    raise NotImplementedError("Part 6: dijkstra")
+    # Initialize distance and previous-node dictionaries
+    dist = {start: 0}
+    prev = {start: None}
+
+    # Add the starting node to the MinHeap
+    heap = MinHeap()
+    heap.push(0, start)
+
+    while len(heap) > 0:
+        current_distance, current = heap.pop()
+
+        # If smallest, remove the node
+        if current_distance != dist[current]:
+            continue
+
+        # Explore neighboring nodes
+        for neighbor, weight in graph.get(current, []):
+
+            new_distance = current_distance + weight
+
+            # If shorter path is found, update distance and previous
+            if neighbor not in dist or new_distance < dist[neighbor]:
+                dist[neighbor] = new_distance
+                prev[neighbor] = current
+
+                # Add updated distance to the heap
+                heap.push(new_distance, neighbor)
+
+    return dist, prev
 
 
 def path_to(prev, target):
@@ -298,7 +386,7 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    raise NotImplementedError("Part 6: mst_kruskal")
+    raise NotImplementedError
 
 
 # =====================================================================
