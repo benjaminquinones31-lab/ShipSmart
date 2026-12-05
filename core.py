@@ -50,6 +50,7 @@ def build_index(records, key):
     index = {} 
     duplicates = [] 
 
+    # The tracking number is the key, and the whole order is the value.
     for record in records: 
         value = record[key] 
         if value in index: 

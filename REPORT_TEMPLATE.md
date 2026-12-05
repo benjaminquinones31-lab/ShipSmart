@@ -42,7 +42,7 @@ Merge Sort Doubling Test
 | 16,000 | 0.0370 | 2.23 |
 | 32,000 | 0.0767 | 2.07 |
 
-When I ran the doubling test for merge sort it took a little more than twice as as long. This matches my Big-O time complexity of O(n log n) because doubling the input size doubles the amount of items to merge and adds another level of merging.
+When I ran the doubling test for merge sort it took a little more than twice as long. This matches my Big-O time complexity of O(n log n) because doubling the input size doubles the amount of items to merge and adds another level of merging.
 
 
 - What ratio do you see when n doubles?
