@@ -33,6 +33,7 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 | 8 | tour_heuristic | O(pn^3)  | The nearest neighbor takes O(n^2). Each 2-opt pass checks O(N^2) reversals and recaulcualtes the route in O(n), so each pass is O(n^3).|
 
 ## 5. Doubling test (Speed report tab)
+
 Merge Sort Doubling Test
 | Input size | Seconds | Ratio vs previous |
 |---:|---:|---:|
@@ -44,9 +45,17 @@ Merge Sort Doubling Test
 
 When I ran the doubling test for merge sort it took a little more than twice as long. This matches my Big-O time complexity of O(n log n) because doubling the input size doubles the amount of items to merge and adds another level of merging.
 
-Run the doubling test for one functions. Paste the table (or a screenshot) and answer:
-- What ratio do you see when n doubles?
-- Does it match your Big-O? If not, why might that be?
+
+KMP_Search Doubling test
+| Input size | Seconds | Ratio vs previous |
+|---:|---:|---:|
+| 2,000  | 0.0022 | — |
+| 4,000  | 0.0044 | 1.99 |
+| 8,000  | 0.0086 | 1.94 |
+| 16,000 | 0.0181 | 2.12 |
+| 32,000 | 0.0343 | 1.89 |
+
+When I ran the doubling test for KMP search, it took almost twice as long. This matches KMP’s expected linear growth because, as the input size doubled, the amount of text the algorithm had to search also doubled.
 
 ## 6. Greedy vs dynamic programming
 Using your app, describe one setting where greedy loses to DP. Give the numbers from both, and explain in your own words why greedy's choice was worse.
