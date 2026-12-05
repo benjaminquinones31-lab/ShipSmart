@@ -50,6 +50,7 @@ Run the doubling test for one functions. Paste the table (or a screenshot) and a
 
 ## 6. Greedy vs dynamic programming
 Using your app, describe one setting where greedy loses to DP. Give the numbers from both, and explain in your own words why greedy's choice was worse.
+- Based on our simulated application, we ran greedy selection which produced a total delivery value of 406, while dynamic programming achieved an optimal delivery value of 417. This became a difference of 11 delivery value points. The greedy algorithm performed worse because it selected deliveries based on the highest value-to-weight ratio rather than considering the overall combination of deliveries. Although individual deliveries may have a better value-to-weight ratio, selecting them does not necessarily produce the highest total value within the van's capacity. In comparison, dynamic programming evaluates different combinations of deliveries to determine which selection produces the greatest overall value without exceeding the available capacity. This example demonstrates that greedy algorithms make locally optimal decisions, while dynamic programming can find the globally optimal solution for the 0/1 knapsack problem.
 
 ## 7. The NP-hard part
 - Up to how many stops does brute force finish in under 5 seconds on your laptop?:
@@ -63,9 +64,13 @@ Brute force is too slow because the number of possible stop orders grows rapidly
 
 ## 8. Limitations
 Two limitations of your app or of the simulated data.
-Our simulated data has only 21 orders, so it doesn’t show how the app performs with hundreds of orders. Also, none of the orders share a deadline, so the sample doesn’t demonstrate how the queue uses delivery value to break deadline ties.
+1.) Our simulated data has only 21 orders, so it doesn’t show how the app performs with hundreds of orders. Also, none of the orders share a deadline, so the sample doesn’t demonstrate how the queue uses delivery value to break deadline ties.
+
+2.) The limitation of the application is its performance depends heavily on the size of the capacity, the dp_select() algorithm uses a dynamic programming table to calculate the maximum value that can be obtained while staying within a given capacity. As the capacity increases, the algorithm must create a larger table and perform more calculations for every item.
 
 ## 9. Contributions
 Each student writes 2-3 sentences on what they built and tested.
 
 Benjamin Quinones: I completed and tested Student A’s assigned algorithms: build_index, merge_sort, lower_bound, the MinHeap, and kmp_search. For the shared route-planning part, I implemented the nearest-neighbor and 2-opt heuristic and compared it with brute force. I also completed my Big-O table entries and ran the merge-sort doubling test.
+
+Mary Jonn Justiniano: I completed and tested Student B's assigned algorithms: greedy algorithm, dynamic programming, and graph algorithms that include breadth-first search, dijkstra and kruskal algorithm. I implemented the brute force algorithm in part 8 that evaluates every possible arrangement of the given stops to find the shortest possible tour. The algorithm uses the permutations function to generate all possible stop arrangements. I tested and ran the dp_select doubling test to determine that the capacity may be staying constant while the number of items double.
