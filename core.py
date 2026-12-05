@@ -219,9 +219,10 @@ def greedy_select(items, capacity):
     #arrange items by value to weight ratio
     order_items = merge_sort(
         items,key=lambda item: -(item["value"]/ item["weight"])
-    ) # highest first ratio is used by negative sign
+    ) 
+    # highest first ratio is used by negative sign
 
-    #return chosen_ids, total_value, total_weight
+    # return chosen_ids, total_value, total_weight
     chosen_ids = []
     total_value = 0
     total_weight = 0
@@ -231,11 +232,11 @@ def greedy_select(items, capacity):
         weight = item["weight"]
         value = item["value"]
 
-    #If item fits within capacity, take every item
-    if total_weight + weight <= capacity:
-        chosen_ids.append(item["id"])
-        total_value += value
-        total_weight += weight
+        #If item fits within capacity, take every item
+        if total_weight + weight <= capacity:
+            chosen_ids.append(item["id"])
+            total_value += value
+            total_weight += weight
 
     return chosen_ids, total_value, total_weight
     
@@ -402,6 +403,7 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
+    # sort all edges using merge_sort
     edges_cost = merge_sort(edges, key=lambda edge: edge[2])
 
     # Node initialized to its own
@@ -412,7 +414,51 @@ def mst_kruskal(nodes, edges):
         parent[node] = node
         rank[node] = 0
 
-    # Find the root
+    # Find the root to see which component it belongs to
+    def find(node):
+        if parent[node] != node:
+            parent[node] = find(parent[node])
+
+        return parent[node]
+
+    # Union two components to connect
+    def union(u, v):
+        root_u = find(u)
+        root_v = find(v)
+
+        # if already connected, adding an edge creates a cycle
+        if root_u == root_v:
+            return False
+
+        # Attach the smaller tree to the larger tree
+        if rank[root_u] < rank[root_v]:
+            parent[root_u] = root_v
+
+        elif rank[root_u] > rank[root_v]:
+            parent[root_v] = root_u
+
+        else:
+            parent[root_v] = root_u
+            rank[root_u] += 1
+
+        return True
+
+    tree_edges = []
+    total_cost = 0
+
+    # from cheapest to most expensive edges
+    for u, v, cost in edges_cost:
+
+        # if it connects different components, add an edge
+        if union(u, v):
+            tree_edges.append((u, v, cost))
+            total_cost += cost
+
+            # Stop when tree has n-1 edges
+            if len(tree_edges) == len(nodes) - 1:
+                break
+
+    return tree_edges, total_cost
 
 
 # =====================================================================
@@ -492,7 +538,28 @@ def tour_brute_force(start, stops, dist):
     (do not repeat start at the end). If stops is empty return ([start], 0).
     Target: O(n!) - only for about 9 stops or fewer.
     """
-    raise NotImplementedError("Part 8: tour_brute_force")
+     # If there are no stops, return to the starting location.
+    if len(stops) == 0:
+            return [start], 0
+    
+    order = None
+    cost = float("inf")
+    
+        # Try every possible arrangement of stops.
+    for arrangement in permutations(stops):
+    
+            # Create a tour at the start
+            tour_start = [start] + list(arrangement)
+    
+            # Calculate the total travel cost.
+            travel_cost = tour_cost(tour_start, dist)
+    
+            # if it has a lower cost, keep it.
+            if travel_cost < cost:
+                cost = travel_cost
+                order = tour_start
+    
+    return order, cost
 
 
 def tour_heuristic(start, stops, dist):
@@ -504,7 +571,34 @@ def tour_heuristic(start, stops, dist):
        reversal helps
     Return (order, cost) in the same format as tour_brute_force.
     """
-    raise NotImplementedError("Part 8: tour_heuristic")
+    if len(stops) == 0:
+        return [start], 0
+
+    route = [start]
+    current_location = start
+    
+    unvisited = stops.copy()  # Create a copy of stops to track unvisited locations
+
+    while unvisited:
+        closest_stop = min(unvisited, key=lambda stop: dist[current_location][stop])
+        route.append(closest_stop)
+        current_location = closest_stop
+        unvisited.remove(closest_stop)
+
+    improved = True
+    while improved:
+        improved = False
+        for i in range(1, len(route) - 1):
+            for j in range(i + 1, len(route)):
+                candidate = route.copy()
+                candidate[i:j + 1] = reversed(candidate[i:j + 1])
+                if tour_cost(candidate, dist) < tour_cost(route, dist):
+                    route = candidate
+                    improved = True
+
+    return route, tour_cost(route, dist)
+                    
+    
 
 
 # =====================================================================
